@@ -70,3 +70,8 @@ permita somente em **redes privadas**.
 - [Requisitos mínimos](docs/requisitos.md)
 - [Testes](docs/testes.md)
 - [Histórico de versões](CHANGELOG.md)
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE). Componentes de terceiros mantêm as
+próprias licenças (por exemplo, `apps/remotedesk/rust_builder/cargokit/LICENSE`).
