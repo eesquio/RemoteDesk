@@ -1,0 +1,15 @@
+[package]
+name = "rd-storage"
+description = "Persistência local (SQLite): dispositivos autorizados, computadores e registros"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rd-protocol.workspace = true
+rd-identity.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

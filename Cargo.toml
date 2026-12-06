@@ -1,0 +1,89 @@
+[workspace]
+resolver = "2"
+members = [
+    "core/rd-protocol",
+    "core/rd-identity",
+    "core/rd-auth",
+    "core/rd-storage",
+    "core/rd-transport",
+    "core/rd-session",
+    "core/rd-capture",
+    "core/rd-codec",
+    "core/rd-input",
+    "core/rd-host-windows",
+    "core/rd-discovery",
+    "core/rd-viewer",
+    "core/rd-ffi",
+    "tools/rd-cli",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+# Internos
+rd-protocol = { path = "core/rd-protocol" }
+rd-identity = { path = "core/rd-identity" }
+rd-auth = { path = "core/rd-auth" }
+rd-storage = { path = "core/rd-storage" }
+rd-transport = { path = "core/rd-transport" }
+rd-session = { path = "core/rd-session" }
+rd-capture = { path = "core/rd-capture" }
+rd-codec = { path = "core/rd-codec" }
+rd-input = { path = "core/rd-input" }
+rd-host-windows = { path = "core/rd-host-windows" }
+rd-discovery = { path = "core/rd-discovery" }
+rd-viewer = { path = "core/rd-viewer" }
+
+# Assíncrono e utilitários
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "io-std", "sync", "time", "net", "signal"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+postcard = { version = "1", features = ["use-std"] }
+clap = { version = "4", features = ["derive"] }
+tempfile = "3"
+
+# Rede e criptografia (bibliotecas consolidadas; nenhuma criptografia própria)
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"] }
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring"] }
+spake2 = "0.4"
+sha2 = "0.10"
+hmac = "0.12"
+rand = "0.8"
+zeroize = { version = "1", features = ["derive"] }
+data-encoding = "2"
+
+# Armazenamento
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+# Windows
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Devices_Display",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Ole",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

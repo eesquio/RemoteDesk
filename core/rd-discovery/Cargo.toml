@@ -1,0 +1,13 @@
+[package]
+name = "rd-discovery"
+description = "Descoberta de computadores RemoteDesk na rede local (mDNS)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rd-protocol.workspace = true
+mdns-sd = "0.22"
+if-addrs = "0.15"
+thiserror.workspace = true
+tracing.workspace = true

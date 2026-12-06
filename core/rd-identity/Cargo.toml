@@ -1,0 +1,21 @@
+[package]
+name = "rd-identity"
+description = "Identidade criptográfica persistente do dispositivo RemoteDesk"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rcgen.workspace = true
+sha2.workspace = true
+serde.workspace = true
+postcard.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+data-encoding.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

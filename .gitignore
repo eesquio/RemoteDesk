@@ -1,0 +1,43 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Saídas de build e distribuição
+/dist/
+*.exe
+*.msi
+*.apk
+*.aab
+
+# Flutter / Dart
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/.packages
+**/pubspec_overrides.yaml
+
+# Android
+**/local.properties
+**/.gradle/
+**/.cxx/
+**/key.properties
+*.jks
+*.keystore
+
+# Dados locais do RemoteDesk (identidade, banco de dados) — nunca versionar
+*.rdid
+remotedesk.db
+remotedesk.db-*
+/data-dev/
+
+# IDEs e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+Thumbs.db
+.DS_Store
+
+# Capturas de tela locais (mostram nomes e endereços do computador)
+/docs/img/

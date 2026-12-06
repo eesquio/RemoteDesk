@@ -1,0 +1,26 @@
+[package]
+name = "rd-cli"
+description = "Ferramenta de linha de comando para testar Host e Client do RemoteDesk"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "remotedesk-cli"
+path = "src/main.rs"
+
+[dependencies]
+rd-protocol.workspace = true
+rd-identity.workspace = true
+rd-storage.workspace = true
+rd-session.workspace = true
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+rd-host-windows.workspace = true
+rd-capture.workspace = true
+rd-codec.workspace = true
+windows = { workspace = true }

@@ -1,0 +1,37 @@
+[package]
+name = "rust_lib_remotedesk"
+description = "API do núcleo RemoteDesk exposta ao aplicativo Flutter (flutter_rust_bridge)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+# O cargokit localiza a biblioteca pelo NOME DO PACOTE; ele deve ser igual ao nome da lib.
+name = "rust_lib_remotedesk"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+# Deve ser a MESMA versão do flutter_rust_bridge_codegen e do pacote Dart.
+flutter_rust_bridge = "=2.13.0"
+rd-protocol.workspace = true
+rd-identity.workspace = true
+rd-storage.workspace = true
+rd-session.workspace = true
+rd-transport.workspace = true
+rd-discovery.workspace = true
+rd-viewer.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+if-addrs = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+rd-host-windows.workspace = true
+windows = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+
+[dev-dependencies]
+tempfile.workspace = true
+rd-capture.workspace = true

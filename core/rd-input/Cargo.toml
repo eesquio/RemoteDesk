@@ -1,0 +1,13 @@
+[package]
+name = "rd-input"
+description = "Injeção de mouse e teclado autorizada (SendInput) no Windows"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rd-protocol.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true }

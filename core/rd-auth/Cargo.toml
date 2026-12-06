@@ -1,0 +1,15 @@
+[package]
+name = "rd-auth"
+description = "Pareamento (SPAKE2), códigos temporários e limitação de tentativas"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rd-identity.workspace = true
+spake2.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,28 @@
+RemoteDesk 0.2.1 — pacote de TESTE (não é o instalador final)
+================================================================
+
+Conteúdo
+--------
+  RemoteDesk\remotedesk.exe   Aplicativo (não precisa instalar; não precisa de
+                              ferramentas de desenvolvimento).
+  remotedesk-cli.exe          Ferramenta de teste em linha de comando.
+
+Como usar no segundo PC
+-----------------------
+1. Extraia esta pasta inteira (por exemplo em C:\RemoteDesk-teste).
+2. Abra RemoteDesk\remotedesk.exe.
+   - Se o Windows SmartScreen avisar "O Windows protegeu o computador",
+     clique em "Mais informações" > "Executar assim mesmo" (o pacote de teste
+     não tem assinatura digital; isso será resolvido no instalador final).
+3. Ligue "Acesso remoto".
+   - Se o Firewall do Windows perguntar, marque SOMENTE "Redes privadas" e
+     clique em "Permitir acesso".
+4. Clique em "Adicionar dispositivo" e informe o endereço e o código ao
+   outro computador.
+5. Quando aparecer "Solicitação de acesso remoto", clique em "Permitir".
+
+Os dados (identidade do dispositivo e autorizações) ficam em
+%LOCALAPPDATA%\RemoteDesk. Para remover tudo: feche o app, apague esta pasta
+e a pasta %LOCALAPPDATA%\RemoteDesk.
+
+Requisitos: Windows 10 (1809+) ou 11, 64 bits, mesma rede do outro PC.

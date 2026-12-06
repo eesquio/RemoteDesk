@@ -1,0 +1,20 @@
+[package]
+name = "rd-session"
+description = "Orquestração de pareamento e sessões (Host e Client)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rd-protocol.workspace = true
+rd-identity.workspace = true
+rd-auth.workspace = true
+rd-storage.workspace = true
+rd-transport.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+rand.workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true

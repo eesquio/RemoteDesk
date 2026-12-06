@@ -1,0 +1,16 @@
+[package]
+name = "rd-codec"
+description = "Codificação e decodificação H.264 via Media Foundation (hardware quando disponível)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true }
+
+[dev-dependencies]
+rd-capture.workspace = true
