@@ -73,7 +73,8 @@ Copy-Item "$app\build\app\outputs\flutter-apk\app-release.apk" (Join-Path $out '
 $sums = Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
     "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
 }
-$sums | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
+# Quebra de linha LF: é o formato que o sha256sum entende.
+[IO.File]::WriteAllText((Join-Path $out 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
 
 "Versão $version gerada em $out"
 Get-ChildItem $out | Select-Object Name, @{n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
