@@ -4,10 +4,10 @@ Todas as mudanças relevantes do RemoteDesk. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.3.0] — em desenvolvimento
+## [0.3.0] — 2026-12-06 (prévia)
 
-Etapa 3 — Cliente Windows. Testes automatizados aprovados; **visualizador ainda
-não validado em uso real** nem entre dois computadores.
+Etapa 3 — Cliente Windows. Primeira prévia para download. Visualizador validado
+neste PC; **ainda não testado pela interface entre dois computadores**.
 
 ### Adicionado
 - Descoberta de computadores na rede local (mDNS), somente em redes privadas.
@@ -17,6 +17,15 @@ não validado em uso real** nem entre dois computadores.
 
 ### Alterado
 - Versão do protocolo: 2 → 3 (versões 0.2.x e 0.3.0 não se conectam).
+
+### Corrigido
+- Com **HDR** ligado a tela transmitida saía estourada (muito clara). A captura
+  agora usa 16 bits e converte com o nível de branco SDR do monitor.
+
+### Distribuição
+- Instalador (Inno Setup, por usuário), versão portátil e APK, gerados por
+  `scripts/build-release.ps1`, com licenças de terceiros incluídas.
+- O APK ainda não funciona no Android (Etapa 4).
 
 ## [0.2.1] — 2026-11-18
 

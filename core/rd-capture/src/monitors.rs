@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use windows::Win32::Devices::Display::{
     DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
     DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+    DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL, DISPLAYCONFIG_SDR_WHITE_LEVEL,
     DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
     DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME, QDC_ONLY_ACTIVE_PATHS,
 };
@@ -23,6 +24,8 @@ pub(crate) struct Located {
     pub info: MonitorInfo,
     pub adapter_index: u32,
     pub output_index: u32,
+    /// Branco SDR em unidades scRGB (1,0 = 80 nits); relevante só com HDR.
+    pub sdr_white: f32,
 }
 
 fn wide_to_string(w: &[u16]) -> String {
@@ -44,7 +47,7 @@ fn display_number(gdi_name: &str) -> Option<u32> {
 }
 
 /// Nome amigável (ex.: "DELL U2720Q") por nome GDI, via DisplayConfig.
-fn friendly_names() -> HashMap<String, String> {
+fn friendly_names() -> HashMap<String, (String, f32)> {
     let mut out = HashMap::new();
     unsafe {
         let (mut np, mut nm) = (0u32, 0u32);
@@ -89,10 +92,26 @@ fn friendly_names() -> HashMap<String, String> {
             if DisplayConfigGetDeviceInfo(&mut target.header) != 0 {
                 continue;
             }
+            let mut white = DISPLAYCONFIG_SDR_WHITE_LEVEL {
+                header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                    r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL,
+                    size: std::mem::size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32,
+                    adapterId: p.targetInfo.adapterId,
+                    id: p.targetInfo.id,
+                },
+                ..Default::default()
+            };
+            let sdr_white = if DisplayConfigGetDeviceInfo(&mut white.header) == 0 {
+                white.SDRWhiteLevel as f32 / 1000.0
+            } else {
+                1.0
+            };
             let gdi = wide_to_string(&source.viewGdiDeviceName);
             let name = wide_to_string(&target.monitorFriendlyDeviceName);
             if !name.trim().is_empty() {
-                out.insert(gdi, name);
+                out.insert(gdi, (name, sdr_white));
+            } else {
+                out.insert(gdi, (String::new(), sdr_white));
             }
         }
     }
@@ -135,7 +154,11 @@ pub(crate) fn enumerate() -> Result<Vec<Located>, CaptureError> {
                     result.push(Located {
                         info: MonitorInfo {
                             id,
-                            name: names.get(&gdi).cloned().unwrap_or(fallback),
+                            name: names
+                                .get(&gdi)
+                                .map(|(n, _)| n.clone())
+                                .filter(|n| !n.is_empty())
+                                .unwrap_or(fallback),
                             x: r.left,
                             y: r.top,
                             width: (r.right - r.left).max(0) as u32,
@@ -146,6 +169,7 @@ pub(crate) fn enumerate() -> Result<Vec<Located>, CaptureError> {
                         },
                         adapter_index: ai,
                         output_index: oi,
+                        sdr_white: names.get(&gdi).map(|(_, w)| *w).unwrap_or(1.0),
                     });
                 }
                 oi += 1;

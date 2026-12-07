@@ -1,0 +1,26 @@
+RemoteDesk — versão portátil para Windows (PRÉVIA EM DESENVOLVIMENTO)
+====================================================================
+
+Como usar
+---------
+1. Extraia a pasta "RemoteDesk" inteira para onde quiser.
+2. Abra remotedesk.exe (não precisa instalar).
+   O programa não tem assinatura digital: se o Windows SmartScreen avisar,
+   clique em "Mais informações" > "Executar assim mesmo".
+3. Se o Firewall do Windows perguntar, permita somente em "Redes privadas".
+
+Acessar um computador
+---------------------
+No computador que será acessado: ligue "Acesso remoto" e clique em
+"Adicionar dispositivo". No seu: "Meus Computadores" > "Adicionar", informe o
+endereço e o código, e depois clique em "Conectar".
+
+Atenção
+-------
+- Os dados (identidade e autorizações) ficam em %LOCALAPPDATA%\RemoteDesk,
+  não dentro desta pasta. Para remover tudo, apague as duas pastas.
+- Use apenas na rede local ou em rede privada (por exemplo, Tailscale).
+- Versões diferentes do RemoteDesk podem não se conectar entre si.
+
+Requisitos: Windows 10 (1809 ou mais novo) ou 11, 64 bits.
+Código-fonte e licença: https://github.com/eesquio/RemoteDesk

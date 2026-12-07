@@ -10,6 +10,7 @@
 //!   codificador H.264.
 
 pub mod convert;
+pub mod hdr;
 
 #[cfg(windows)]
 mod dpi;

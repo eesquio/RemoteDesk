@@ -1,6 +1,8 @@
+use crate::hdr::ToneMap;
 use crate::monitors::{enumerate, Located};
 use crate::CaptureError;
 use rd_protocol::MonitorInfo;
+use std::cell::RefCell;
 use windows::core::Interface;
 use windows::Win32::Foundation::{E_INVALIDARG, HMODULE};
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_UNKNOWN;
@@ -9,9 +11,12 @@ use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAPPED_SUBRESOURCE,
     D3D11_MAP_READ, D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_STAGING,
 };
-use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_SAMPLE_DESC};
+use windows::Win32::Graphics::Dxgi::Common::{
+    DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020, DXGI_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM,
+    DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_SAMPLE_DESC,
+};
 use windows::Win32::Graphics::Dxgi::{
-    CreateDXGIFactory1, IDXGIFactory1, IDXGIOutput1, IDXGIOutput5, IDXGIOutputDuplication,
+    CreateDXGIFactory1, IDXGIFactory1, IDXGIOutput1, IDXGIOutput5, IDXGIOutput6, IDXGIOutputDuplication,
     IDXGIResource, DXGI_ERROR_WAIT_TIMEOUT, DXGI_OUTDUPL_FRAME_INFO,
 };
 
@@ -44,6 +49,10 @@ pub struct Capturer {
     has_image: bool,
     cursor: Option<(i32, i32)>,
     frame_held: bool,
+    staging_format: DXGI_FORMAT,
+    /// Presente quando o monitor está em HDR: converte scRGB → BGRA.
+    tone_map: Option<ToneMap>,
+    converted: RefCell<Vec<u8>>,
 }
 
 // O Capturer é usado em uma única thread dedicada, mas precisa ser movido
@@ -82,7 +91,21 @@ impl Capturer {
             let device = device.ok_or_else(|| CaptureError::Windows("D3D11 sem dispositivo".into()))?;
             let context = context.ok_or_else(|| CaptureError::Windows("D3D11 sem contexto".into()))?;
 
-            // DuplicateOutput1 (Windows 10 1703+) entrega BGRA mesmo em HDR;
+            // Com HDR ligado a área de trabalho é composta em ponto flutuante.
+            // Pedir BGRA faz o Windows cortar os valores (imagem estourada);
+            // então captura em 16 bits e converte com o branco SDR do monitor.
+            let hdr = output
+                .cast::<IDXGIOutput6>()
+                .and_then(|o| o.GetDesc1())
+                .map(|d| d.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020)
+                .unwrap_or(false);
+            let formats: &[DXGI_FORMAT] = if hdr {
+                &[DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_FORMAT_B8G8R8A8_UNORM]
+            } else {
+                &[DXGI_FORMAT_B8G8R8A8_UNORM]
+            };
+
+            // DuplicateOutput1 (Windows 10 1703+) permite escolher o formato;
             // se indisponível, usa a API original. E_INVALIDARG aqui significa
             // que este processo já duplica a saída (outra transmissão ativa).
             let busy = |e: windows::core::Error| {
@@ -93,7 +116,7 @@ impl Capturer {
                 }
             };
             let dupl = match output.cast::<IDXGIOutput5>() {
-                Ok(o5) => match o5.DuplicateOutput1(&device, 0, &[DXGI_FORMAT_B8G8R8A8_UNORM]) {
+                Ok(o5) => match o5.DuplicateOutput1(&device, 0, formats) {
                     Ok(d) => d,
                     Err(e) if e.code() == E_INVALIDARG => return Err(CaptureError::Busy),
                     Err(_) => output.cast::<IDXGIOutput1>()?.DuplicateOutput(&device).map_err(busy)?,
@@ -111,6 +134,9 @@ impl Capturer {
                 has_image: false,
                 cursor: None,
                 frame_held: false,
+                staging_format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                tone_map: hdr.then(|| ToneMap::new(m.sdr_white)),
+                converted: RefCell::new(Vec::new()),
             })
         }
     }
@@ -183,12 +209,25 @@ impl Capturer {
             let (w, h) = self.staging_size;
             let stride = mapped.RowPitch as usize;
             let data = std::slice::from_raw_parts(mapped.pData as *const u8, stride * h as usize);
-            let r = f(&FrameView {
-                data,
-                stride,
-                width: w,
-                height: h,
-            });
+            let r = match &self.tone_map {
+                Some(tone) if self.staging_format == DXGI_FORMAT_R16G16B16A16_FLOAT => {
+                    let mut bgra = self.converted.borrow_mut();
+                    bgra.resize(w as usize * h as usize * 4, 0);
+                    tone.convert(data, stride, w, h, &mut bgra);
+                    f(&FrameView {
+                        data: &bgra,
+                        stride: w as usize * 4,
+                        width: w,
+                        height: h,
+                    })
+                }
+                _ => f(&FrameView {
+                    data,
+                    stride,
+                    width: w,
+                    height: h,
+                }),
+            };
             self.context.Unmap(staging, 0);
             Ok(Some(r))
         }
@@ -198,12 +237,14 @@ impl Capturer {
         &mut self,
         w: u32,
         h: u32,
-        format: windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT,
+        format: DXGI_FORMAT,
     ) -> Result<(), CaptureError> {
-        if self.staging.is_some() && self.staging_size == (w, h) {
+        if self.staging.is_some() && self.staging_size == (w, h) && self.staging_format == format {
             return Ok(());
         }
-        if format != DXGI_FORMAT_B8G8R8A8_UNORM {
+        let supported = format == DXGI_FORMAT_B8G8R8A8_UNORM
+            || (format == DXGI_FORMAT_R16G16B16A16_FLOAT && self.tone_map.is_some());
+        if !supported {
             return Err(CaptureError::Unsupported(format!(
                 "formato de superfície não suportado: {}",
                 format.0
@@ -225,6 +266,7 @@ impl Capturer {
         unsafe { self._device.CreateTexture2D(&desc, None, Some(&mut tex))? };
         self.staging = tex;
         self.staging_size = (w, h);
+        self.staging_format = format;
         self.has_image = false;
         Ok(())
     }

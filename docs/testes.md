@@ -79,6 +79,19 @@ decodificados (FPS variável porque só há quadros quando a tela muda).
   listava/aceitava — agora conexões de endereços públicos são recusadas.
 - Não verificado: qual codificador o PC B usou (a 0.2.1 da CLI passa a exibir).
 
+## Versão 0.3.0 — teste do pacote de distribuição (06/12/2026)
+
+Mesmo PC (Windows 11, NVIDIA + Intel, 2 monitores **com HDR ligado**, branco SDR 480 nits):
+- Instalador por usuário: arquivos, atalho e entrada de desinstalação OK.
+- App instalado: cadastro por endereço + código pela interface, Conectar,
+  vídeo 30 FPS (NVENC), troca de monitor, tela cheia, desconexão e remoção do
+  computador — OK. Host de teste: `remotedesk-cli` local (127.0.0.1).
+- **Defeito encontrado e corrigido:** imagem estourada com HDR.
+- Desinstalador removeu programa, atalho e registro; versão portátil abriu.
+- Binários verificados: sem nome de usuário ou caminhos pessoais.
+- Não testado: mouse/teclado pelo visualizador gráfico (evitado por ser o
+  mesmo PC), visualizador entre dois computadores, APK em aparelho.
+
 ## Pendentes (testes físicos)
 
 | Item | Situação |

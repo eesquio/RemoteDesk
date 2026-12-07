@@ -42,3 +42,12 @@ remotedesk-cli --data-dir C:\temp\cliB connect Host
 ```
 
 Variável `REMOTEDESK_LOG=debug` ativa logs detalhados.
+
+## Gerar os arquivos de distribuição
+
+```powershell
+$env:FLUTTER_HOME = "C:\caminho\do\flutter"
+.\scripts\build-release.ps1      # saída em dist\release
+```
+
+Publicação: `gh release create vX.Y.Z dist/release/* --notes-file scripts/notas-release.md`.

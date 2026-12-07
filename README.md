@@ -8,9 +8,13 @@ Acesso remoto seguro e simples para **Windows** e **Android**.
 > ⚠️ **Projeto em desenvolvimento — ainda não use como solução de produção.**
 > **Estado atual: versão 0.3.0 (Etapa 3 — Cliente Windows, em validação).**
 > Este computador já pode ser acessado (tela, mouse e teclado) mediante
-> pareamento e aprovação. O visualizador gráfico já existe, mas ainda não foi
-> validado em uso real; transferência de arquivos e o app Android
+> pareamento e aprovação. O visualizador gráfico funciona, mas ainda não foi
+> validado entre dois computadores; transferência de arquivos e o app Android
 > chegam nas próximas etapas. Veja [docs/plano.md](docs/plano.md).
+
+## Baixar
+
+**[⬇ Baixar a versão prévia (Releases)](https://github.com/eesquio/RemoteDesk/releases)** · [Como instalar e usar](docs/instalacao.md)
 
 ## Estrutura
 
